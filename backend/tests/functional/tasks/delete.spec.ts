@@ -26,6 +26,11 @@ test.group('Tasks | borrado', (group) => {
 
   test('borra una tarea ajena y responde 204 sin cuerpo', async ({ client, assert }) => {
     const task = await tareaAjena()
+    const otra = await Task.create({
+      title: 'Esta se queda',
+      status: 'pending',
+      assigneeId: task.assigneeId,
+    })
     const token = await tokenDeOtraCuenta(client)
 
     const response = await client
@@ -35,6 +40,7 @@ test.group('Tasks | borrado', (group) => {
     response.assertStatus(204)
     assert.isEmpty(response.text())
     assert.isNull(await Task.find(task.id))
+    assert.isNotNull(await Task.find(otra.id))
   })
 
   test('borrar una tarea que ya no existe responde 404', async ({ client }) => {
