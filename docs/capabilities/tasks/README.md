@@ -182,8 +182,11 @@ curl -s -X PUT http://localhost:3333/api/v1/tasks/1/due-date \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"dueDate":"2026-08-19","today":"2026-08-20"}'
 
-# 7. Borrar la tarea — 204 sin cuerpo
-curl -si -X DELETE http://localhost:3333/api/v1/tasks/1 -H "Authorization: Bearer $TOKEN"
+# 7. Borrar — 204 sin cuerpo. No tiene vuelta atrás, así que se borra una tarea creada para esto
+ID=$(curl -s -X POST http://localhost:3333/api/v1/tasks \
+  -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"title":"Para borrar"}' | python3 -c "import json,sys; print(json.load(sys.stdin)['data']['id'])")
+curl -si -X DELETE "http://localhost:3333/api/v1/tasks/$ID" -H "Authorization: Bearer $TOKEN"
 ```
 
 Ojo: esto **escribe en la base de datos de desarrollo**. Para dejarla como estaba, `node ace
